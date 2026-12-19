@@ -1,4 +1,3 @@
-requests
-urllib3
-textual
-
+requests>=2.32.4,<3
+urllib3>=2.5,<3
+textual>=8.2,<9
