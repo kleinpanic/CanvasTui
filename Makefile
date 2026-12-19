@@ -10,7 +10,7 @@ SHARE_DIR= $(HOME)/.local/share/$(APP_NAME)
 APP_PATH = $(SHARE_DIR)/$(APP_NAME).py
 REQ_FILE = requirements.txt
 
-.PHONY: all setup install uninstall fmt lint run run-installed update clean
+.PHONY: all setup install uninstall fmt lint test run run-installed update clean
 
 all: install
 
@@ -45,13 +45,18 @@ uninstall:
 	@echo "NOTE: venv left at $(VENV_DIR) (remove manually if desired)."
 
 fmt: setup
-	@"$(VENV_DIR)/bin/python" -m pip -q install ruff black
-	@"$(VENV_DIR)/bin/ruff" check --fix "$(SRC)" || true
-	@"$(VENV_DIR)/bin/black" "$(SRC)"
+	@"$(VENV_DIR)/bin/pip" -q install -r requirements-dev.txt
+	@"$(VENV_DIR)/bin/ruff" check --fix .
+	@"$(VENV_DIR)/bin/ruff" format .
 
 lint: setup
-	@"$(VENV_DIR)/bin/python" -m pip -q install ruff
-	@"$(VENV_DIR)/bin/ruff" check "$(SRC)"
+	@"$(VENV_DIR)/bin/pip" -q install -r requirements-dev.txt
+	@"$(VENV_DIR)/bin/ruff" check .
+	@"$(VENV_DIR)/bin/ruff" format --check .
+
+test: setup
+	@"$(VENV_DIR)/bin/pip" -q install -r requirements-dev.txt
+	@"$(VENV_DIR)/bin/python" -m pytest -q
 
 run: setup
 	@"$(VENV_DIR)/bin/python" "$(SRC)"
